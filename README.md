@@ -96,6 +96,30 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Run TypeScript type-checking and build for production |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint across the repository |
+| `npm run dev:vinext` | Start the Vite/vinext Cloudflare Workers dev server (`:3001`) |
+| `npm run build:vinext` | Build the Cloudflare Workers bundle (`.cloudflare/output`) |
+| `npm run start:vinext` | Preview the built Cloudflare Worker locally |
+| `npm run deploy:vinext` | Deploy the app to Cloudflare Workers |
+
+---
+
+## Deploying to Cloudflare Workers
+
+This repository is configured with **vinext** (`vite.config.ts` + `cloudflare.config.ts`) for Cloudflare Workers:
+
+1. Authenticate with Cloudflare:
+   ```bash
+   npx cf login
+   ```
+2. Build & preview locally in `workerd`:
+   ```bash
+   npm run build:vinext
+   npm run start:vinext
+   ```
+3. Set your environment variables / secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ADMIN_EMAILS`) in Cloudflare Workers & Pages, then deploy:
+   ```bash
+   npm run deploy:vinext
+   ```
 
 ---
 
