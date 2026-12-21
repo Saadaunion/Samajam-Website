@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kuttikal Samajam Dashboard
+
+A full-stack management portal for **Kuttikal Samajam** built with **Next.js 16.5 (App Router & Turbopack)**, **React 19**, **Tailwind CSS v4**, **TanStack React Query**, and **Supabase** (Auth, Postgres, and Storage).
+
+It powers both the **Main Admin Dashboard** (`/admin`) and the **Team Leader Portal** (`/team`) for managing weekly Tuesday Samajam programmes, rotating house teams, student rosters, attendance, todos, analytics, and official programme posters.
+
+---
+
+## Key Features
+
+### Main Admin Portal (`/admin`)
+- **Overview (`/admin`)**: Live Samajam metrics, Attendance & Participation Forecast, Cycle Goal Progress, Weekly Attendance Overview, and rotating team cards.
+- **Students (`/admin/students` & `/admin/students/[studentId]`)**:
+  - Single & Bulk CSV student import with duplicate detection and photo upload (`avatars` Supabase Storage bucket).
+  - Dynamic student detail pages with live attendance ledger, admin attendance override confirmation modal, stage role history, and profile editing.
+- **Teams (`/admin/teams` & `/admin/teams/[teamId]`)**: Create/edit rotating teams with custom colors, manage team leaders, and inspect team-level programmes, attendance, members, todos, and settings.
+- **Tuesday Rotation Calendar (`/admin/calendar`)**: Automated Tuesday slot scheduling (`2 General → 4 Team Rotation → Repeat` or custom rotation order) with live programme links.
+- **Programmes (`/admin/programmes` & `/admin/programmes/[programmeId]`)**: Stage role assignments (`Qira'ath`, `Welcome Speech`, `Inaugurator`, `Anchor`, `Reviewer`, `Orators`, `Motivator`, `Q-Talk`, `Debaters`, `Singers`), attendance, lists, todos, and settings.
+- **Official Poster Generator (`/admin/posters` & `/admin/poster-templates`)**:
+  - Uses the official 4:5 Samajam maroon programme sheet (`/posters/programme.png`, `2048 × 2560` px).
+  - Auto-prefills assigned students from Team Admin programme roles, switches between teams, prompts a confirmation dialog before overriding pre-filled roles, supports multi-column overflow (`13` Orators/col, `4` Singers/col), and exports high-res PNGs (single team or all teams) and printable PDFs.
+- **Attendance & Analytics (`/admin/attendance`, `/admin/analytics`)**: Live session attendance marking, Samajam Activity multi-team trend chart, Participation Mix, Team Performance Comparison, and CSV report exports.
+- **Todos & Subtasks (`/admin/todos`)**: Team-scoped and General category todos with interactive subtasks.
+- **Developer & Support (`/admin/connection`, `/admin/database`, `/admin/mcp`, `/admin/support`)**:
+  - Interactive Postgres Schema Connections visualizer.
+  - Live Database Explorer with sample data inspection, CSV export, and protected row/table/all-table deletion (`Delete Table Data` confirmation).
+  - Samajam MCP setup guides for Antigravity, Cursor, Kimi, ChatGPT, Gemini, and Claude.
+
+### Team Leader Portal (`/team`)
+- Scoped automatically to the signed-in leader's assigned team (`team_leaders.email`).
+- Dedicated views for team overview, student roster (with photo upload), Tuesday attendance marking, team programmes & stage role assignments, todos, and team settings.
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js `16.5.0` (App Router, Turbopack, Cache Components)
+- **UI**: React `19.3.1`, Tailwind CSS `4.3.3`, Lucide React
+- **State & Caching**: TanStack React Query `v5` (auto-caching, deduplication, optimistic updates, background refetching)
+- **Backend & Auth**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with Google OAuth & Row-Level Security (RLS)
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+
+Copy `.env.local.example` to `.env.local` and fill in your Supabase credentials and admin email(s):
+
+```bash
+cp .env.local.example .env.local
+```
+
+```env
+# Supabase project URL and public API keys
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+
+# Comma-separated list of Google emails allowed to access /admin
+ADMIN_EMAILS=admin@example.com
+```
+
+### 3. Supabase Google OAuth Setup
+
+In your Supabase Dashboard (**Authentication → Providers → Google**), configure Google OAuth and add the callback URL:
+
+```text
+https://<your-project-ref>.supabase.co/auth/v1/callback
+```
+
+- **Main Admin Access**: Granted when the authenticated Google email matches `ADMIN_EMAILS`.
+- **Team Leader Access**: Granted when the authenticated Google email matches a record in the `team_leaders` table, scoped strictly to that leader's `team_id`.
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Scripts
 
-## Learn More
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Next.js development server with Turbopack |
+| `npm run build` | Run TypeScript type-checking and build for production |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint across the repository |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+├── app/
+│   ├── admin/              # Main Admin pages (overview, students, teams, calendar, posters, analytics, developer)
+│   ├── api/                # Route handlers (students, teams, attendance, programmes, calendar, todos, settings, developer)
+│   ├── auth/callback/      # Supabase OAuth callback handler
+│   ├── login/              # Google Sign-In page
+│   └── team/               # Team Leader portal pages
+├── components/
+│   ├── admin/              # Admin UI components grouped by domain
+│   ├── providers/          # React Query & app providers
+│   └── team/               # Team Leader portal components
+├── lib/
+│   ├── hooks/              # TanStack React Query hooks & optimistic mutations
+│   ├── supabase/           # Supabase browser/server clients, auth helpers, storage uploaders, row mappers
+│   ├── calendar-engine.ts  # Tuesday rotation & scheduling helpers
+│   └── poster-canvas-export.ts # 2048x2560 HTML5 Canvas PNG & PDF poster renderer
+└── public/
+    ├── icons/              # Provider & UI icons
+    └── posters/            # Official programme poster template (programme.png)
+```
+# Samajam-Website
