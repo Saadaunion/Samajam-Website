@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -10,17 +10,184 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-landing: var(--font-inter);
+  --font-display: var(--font-instrument-serif);
+  --color-paper: #fdfdfc;
+  --color-ink: #171716;
+  --color-muted: #77776f;
+  --color-line: #ececea;
+  --color-panel: #f5f3f1;
+  --color-violet-soft: #c4b3ff;
+  --color-blue-link: #2f80ed;
+  --color-yellow-tag: #f3ee5a;
+  --color-lime: #e9fa7f;
+  --color-forest: #16331c;
+  --color-bone: #fbfcf9;
+  --color-shell: #e9eae6;
+  --color-sage: #6f7a6b;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Continuous top-to-bottom sky gradient matching the Admin Overview design */
+.samajam-admin-bg {
+  background: linear-gradient(
+    180deg,
+    #234b84 0%,
+    #2c5fa3 14%,
+    #3a82c9 30%,
+    #5db5ea 48%,
+    #a8dcf7 68%,
+    #ddf2fd 85%,
+    #f2f9ff 100%
+  );
+}
+
+/* Modern Web Guidance: modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* Modern Web Guidance: responsive table container & sticky headers */
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+/* ——— Landing page motion ——— */
+@keyframes landing-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.landing-marquee {
+  animation: landing-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.landing-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+
+.landing-float {
+  animation: landing-float 7s ease-in-out infinite;
+}
+
+.landing-float-slow {
+  animation: landing-float 10s ease-in-out infinite;
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 0.85s cubic-bezier(0.22, 0.72, 0.24, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee,
+  .landing-float,
+  .landing-float-slow,
+  .landing-rise {
+    animation: none !important;
+  }
+}
+
+/* ——— Vortex landing motion ——— */
+@keyframes vortex-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.vortex-float {
+  animation: vortex-float 6.5s ease-in-out infinite;
+}
+
+@keyframes vortex-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vortex-rise {
+  animation: vortex-rise 0.9s cubic-bezier(0.22, 0.72, 0.24, 1) both;
+}
+
+@keyframes vortex-panel {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vortex-panel {
+  animation: vortex-panel 1.1s cubic-bezier(0.22, 0.72, 0.24, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vortex-float,
+  .vortex-rise,
+  .vortex-panel {
+    animation: none !important;
+  }
 }
