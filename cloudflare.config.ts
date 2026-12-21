@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "samajam-dashboard",
+    name: "dawasamajam",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-21",
     observability: {
