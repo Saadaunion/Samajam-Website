@@ -5,6 +5,7 @@ export default defineConfig({
     name: "dawasamajam",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-21",
+    compatibilityFlags: ["nodejs_compat"],
     observability: {
       enabled: true,
       traces: {

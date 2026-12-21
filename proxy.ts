@@ -4,10 +4,25 @@ import { resolveUserRole } from "@/lib/supabase/admin-auth";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+  const { pathname, searchParams } = request.nextUrl;
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isTeamRoute = pathname === "/team" || pathname.startsWith("/team/");
+  const isLoginRoute = pathname === "/login";
 
-  const { url, key } = getSupabaseEnv();
-  const supabase = createServerClient(url, key, {
+  if (!isAdminRoute && !isTeamRoute && !isLoginRoute) {
+    return NextResponse.next({ request });
+  }
+
+  let supabaseEnv: { url: string; key: string };
+  try {
+    supabaseEnv = getSupabaseEnv();
+  } catch (err) {
+    console.error("[proxy] Supabase env missing:", err);
+    return NextResponse.next({ request });
+  }
+
+  let supabaseResponse = NextResponse.next({ request });
+  const supabase = createServerClient(supabaseEnv.url, supabaseEnv.key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -27,10 +42,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const { pathname, searchParams } = request.nextUrl;
-  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const isTeamRoute = pathname === "/team" || pathname.startsWith("/team/");
 
   if (isAdminRoute) {
     if (!user) {

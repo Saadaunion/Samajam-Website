@@ -116,9 +116,13 @@ This repository is configured with **vinext** (`vite.config.ts` + `cloudflare.co
    npm run build:vinext
    npm run start:vinext
    ```
-3. Set your environment variables and secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ADMIN_EMAILS`) in **Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets** (never hardcode keys in `cloudflare.config.ts`, `wrangler.jsonc`, or `wrangler.toml`), then deploy while preserving Dashboard variables:
+3. Set your environment variables and secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ADMIN_EMAILS`) in **Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets** (never hardcode keys in `cloudflare.config.ts`, `wrangler.jsonc`, or `wrangler.toml`), then deploy:
    ```bash
-   npx cf deploy --keep-vars
+   npm run deploy:vinext
+   ```
+   Or deploy from your local machine using your gitignored `.env.local` secrets:
+   ```bash
+   npx cf deploy --secrets-file .env.local
    ```
    For local `workerd` preview (`npm run start:vinext`), copy `.dev.vars.example` to `.dev.vars` (gitignored).
 
