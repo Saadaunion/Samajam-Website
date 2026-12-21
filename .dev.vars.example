@@ -1,0 +1,6 @@
+# Local Cloudflare Workers (workerd) environment variables
+# Copy to .dev.vars for local preview (`npm run start:vinext`), never commit real keys.
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+ADMIN_EMAILS=admin@example.com
