@@ -29,6 +29,8 @@ import {
   type RecentActivityRecord,
   type UpcomingProgrammeItem,
 } from "@/lib/admin-mock-data";
+import { isAttendedStatus } from "@/lib/attendance-mock-data";
+import { useAttendanceQuery } from "@/lib/hooks/useAttendance";
 import { useCalendarQuery } from "@/lib/hooks/useCalendar";
 import {
   useCreateProgrammeMutation,
@@ -40,7 +42,8 @@ import {
 } from "@/lib/hooks/useStudents";
 import { useTeamsQuery } from "@/lib/hooks/useTeams";
 import { useTodosQuery } from "@/lib/hooks/useTodos";
-import { getTeamDotClass } from "@/lib/teams-mock-data";
+import { STUDENT_CLASSES } from "@/lib/students-mock-data";
+import { getTeamColorHex, getTeamDotClass } from "@/lib/teams-mock-data";
 
 function TeamIcon({ icon }: { icon: AdminTeamCard["icon"] }) {
   switch (icon) {
@@ -59,6 +62,8 @@ export function AdminOverviewClient() {
   const { data: teamsData, isLoading: isTeamsLoading } = useTeamsQuery();
   const { data: students = [], isLoading: isStudentsLoading } = useStudentsQuery();
   const { data: programmes = [], isLoading: isProgrammesLoading } = useProgrammesQuery();
+  const { data: attendanceSessions = [], isLoading: isAttendanceLoading } =
+    useAttendanceQuery();
   const { data: calendarEvents = [] } = useCalendarQuery();
   const { data: todos = [] } = useTodosQuery();
   const createProgrammeMutation = useCreateProgrammeMutation();
@@ -164,7 +169,7 @@ export function AdminOverviewClient() {
   const [studentModalOpen, setStudentModalOpen] = useState(false);
   const [studentName, setStudentName] = useState("");
   const [studentAdmNo, setStudentAdmNo] = useState("KS-301");
-  const [studentClass, setStudentClass] = useState("Class 7");
+  const [studentClass, setStudentClass] = useState<string>(STUDENT_CLASSES[0]);
   const [studentTeamId, setStudentTeamId] = useState("");
 
   useEffect(() => {
@@ -201,6 +206,31 @@ export function AdminOverviewClient() {
       pct: number;
     }[]
   >(() => {
+    if (attendanceSessions.length > 0) {
+      const ordered = [...attendanceSessions].sort(
+        (a, b) => a.sequenceNo - b.sequenceNo || a.date.localeCompare(b.date)
+      );
+      const sliced = timeframe === "term2" ? ordered.slice(-8) : ordered;
+      return sliced.map((sess) => {
+        const total =
+          sess.records.length > 0
+            ? sess.records.length
+            : Math.max(1, totalStudents);
+        const present = sess.records.filter((r) =>
+          isAttendedStatus(r.status)
+        ).length;
+        const pct = total > 0 ? Math.round((present / total) * 100) : 0;
+        return {
+          id: sess.id,
+          dateLabel: sess.dateShort || sess.date,
+          programme: sess.title,
+          present,
+          total,
+          pct,
+        };
+      });
+    }
+
     const source =
       calendarEvents.length > 0
         ? calendarEvents
@@ -213,9 +243,7 @@ export function AdminOverviewClient() {
           }));
 
     if (source.length === 0) {
-      return timeframe === "yearly"
-        ? YEARLY_ATTENDANCE_BARS
-        : TERM_ATTENDANCE_BARS;
+      return [];
     }
 
     const activeTotal = Math.max(1, totalStudents);
@@ -224,7 +252,7 @@ export function AdminOverviewClient() {
       const pct =
         typeof ev.attendanceCount === "number"
           ? Math.max(0, Math.min(100, ev.attendanceCount))
-          : overallPct || 85;
+          : overallPct;
       const present = Math.round((activeTotal * pct) / 100);
       return {
         id: ev.id,
@@ -235,7 +263,14 @@ export function AdminOverviewClient() {
         pct,
       };
     });
-  }, [calendarEvents, programmes, timeframe, totalStudents, overallPct]);
+  }, [
+    attendanceSessions,
+    calendarEvents,
+    programmes,
+    timeframe,
+    totalStudents,
+    overallPct,
+  ]);
 
   const yAxisMax = useMemo(() => {
     const maxVal = Math.max(totalStudents, ...bars.map((b) => b.present), 20);
@@ -430,10 +465,16 @@ export function AdminOverviewClient() {
     bars.length > 1 ? (safeSelectedIdx / (bars.length - 1)) * 100 : 50;
   const clampedLeftPct = Math.min(84, Math.max(16, rawPct));
 
-  const xLabels =
-    timeframe === "yearly"
-      ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-      : ["Sep", "Oct", "Nov", "Dec"];
+  const xLabels = useMemo(() => {
+    if (bars.length === 0) return [];
+    if (bars.length <= 8) return bars.map((b) => b.dateLabel);
+    const step = Math.ceil((bars.length - 1) / 6);
+    return bars
+      .filter(
+        (_, idx) => idx === 0 || idx === bars.length - 1 || idx % step === 0
+      )
+      .map((b) => b.dateLabel);
+  }, [bars]);
 
   const handleSidebarSelectTeam = (teamId: string) => {
     setSelectedTeamId(teamId);
@@ -618,7 +659,7 @@ export function AdminOverviewClient() {
                       onChange={(val) => {
                         const next = val as "yearly" | "term2";
                         setTimeframe(next);
-                        setSelectedBarIdx(next === "yearly" ? 27 : 10);
+                        setSelectedBarIdx(Math.max(0, bars.length - 1));
                       }}
                       className="w-28"
                       options={[
@@ -691,7 +732,24 @@ export function AdminOverviewClient() {
                       </div>
 
                       <div className="relative flex h-40 items-end justify-between gap-[2px] px-1">
-                        {bars.map((bar, idx) => {
+                        {isAttendanceLoading && bars.length === 0 ? (
+                          Array.from({ length: 8 }).map((_, idx) => (
+                            <div
+                              key={idx}
+                              className="flex h-full flex-1 items-end justify-center"
+                            >
+                              <span
+                                className="w-[3px] animate-pulse rounded-full bg-slate-200"
+                                style={{ height: `${40 + (idx % 4) * 14}%` }}
+                              />
+                            </div>
+                          ))
+                        ) : bars.length === 0 ? (
+                          <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                            No attendance sessions recorded yet.
+                          </div>
+                        ) : (
+                          bars.map((bar, idx) => {
                           const isCenter = idx === safeSelectedIdx;
                           const isFlank = Math.abs(idx - safeSelectedIdx) === 1;
                           const heightPct = Math.max(
@@ -724,17 +782,20 @@ export function AdminOverviewClient() {
                               />
                             </button>
                           );
-                        })}
+                        })
+                        )}
                       </div>
                     </div>
                   </div>
 
                   {/* X-axis Labels */}
-                  <div className="mt-2.5 flex justify-between pl-8 pr-1 text-[10px] font-medium text-slate-400">
-                    {xLabels.map((m) => (
-                      <span key={m}>{m}</span>
-                    ))}
-                  </div>
+                  {xLabels.length > 0 && (
+                    <div className="mt-2.5 flex justify-between pl-8 pr-1 text-[10px] font-medium text-slate-400">
+                      {xLabels.map((m, i) => (
+                        <span key={`${m}-${i}`}>{m}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </article>
             </section>
@@ -1073,13 +1134,12 @@ export function AdminOverviewClient() {
               >
                 Class
               </label>
-              <input
+              <CustomSelect
                 id="st-class"
-                type="text"
-                required
+                ariaLabel="Student Class"
                 value={studentClass}
-                onChange={(e) => setStudentClass(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-sky-600 focus:outline-none"
+                onChange={setStudentClass}
+                options={STUDENT_CLASSES.map((c) => ({ value: c, label: c }))}
               />
             </div>
           </div>
@@ -1106,6 +1166,9 @@ export function AdminOverviewClient() {
                   dotClass: liveTeam
                     ? getTeamDotClass(liveTeam.color)
                     : "bg-slate-400",
+                  dotColor: liveTeam
+                    ? getTeamColorHex(liveTeam.color)
+                    : undefined,
                 };
               })}
             />

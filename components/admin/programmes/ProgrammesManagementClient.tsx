@@ -39,7 +39,7 @@ import {
 import { useStudentsQuery } from "@/lib/hooks/useStudents";
 import { useTeamsQuery } from "@/lib/hooks/useTeams";
 import { INITIAL_SETTINGS_STATE } from "@/lib/settings-mock-data";
-import { getTeamDotClass } from "@/lib/teams-mock-data";
+import { getTeamColorHex, getTeamDotClass } from "@/lib/teams-mock-data";
 
 type ProgrammeStatusFilter = "all" | "planned" | "done";
 
@@ -929,6 +929,7 @@ export function ProgrammesManagementClient() {
                     value: t.id,
                     label: t.name,
                     dotClass: getTeamDotClass(t.color),
+                    dotColor: getTeamColorHex(t.color),
                   }))}
                 />
               </div>
@@ -1055,6 +1056,7 @@ export function ProgrammesManagementClient() {
                     value: t.id,
                     label: t.name,
                     dotClass: getTeamDotClass(t.color),
+                    dotColor: getTeamColorHex(t.color),
                   }))}
                 />
               </div>

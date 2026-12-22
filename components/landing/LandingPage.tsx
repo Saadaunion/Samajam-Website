@@ -1,24 +1,32 @@
-import { AboutSection } from "./AboutSection";
-import { ClosingSection } from "./ClosingSection";
+import { BadgesSection } from "./BadgesSection";
+import { CapabilitiesCards } from "./CapabilitiesCards";
+import { ConnectionsSection } from "./ConnectionsSection";
+import { EcosystemStrip } from "./EcosystemStrip";
+import { FeatureShowcaseSection } from "./FeatureShowcaseSection";
 import { Hero } from "./Hero";
-import { SiteHeader } from "./SiteHeader";
-import { TrustedBy } from "./TrustedBy";
+import { PerformanceSection } from "./PerformanceSection";
+import { WhoWeServeSection } from "./WhoWeServeSection";
+import { WhySamajamSection } from "./WhySamajamSection";
 
 export function LandingPage() {
   return (
     <div
       id="top"
-      className="min-h-screen bg-shell p-2 font-landing text-ink sm:p-3 lg:p-5"
+      className="min-h-screen w-full bg-white font-sans text-slate-900 antialiased"
     >
-      <div className="mx-auto max-w-[1520px] overflow-hidden rounded-[20px] bg-bone shadow-[0_36px_90px_-48px_rgba(18,44,23,0.45)] ring-1 ring-black/[0.06] sm:rounded-[24px]">
-        <SiteHeader />
-        <main>
+      <main>
+        <div className="h-[100dvh] w-full px-3 pt-3 ">
           <Hero />
-          <TrustedBy />
-          <AboutSection />
-          <ClosingSection />
-        </main>
-      </div>
+        </div>
+        <EcosystemStrip />
+        <WhySamajamSection />
+        <ConnectionsSection />
+        <PerformanceSection />
+        <FeatureShowcaseSection />
+        {/* <WhoWeServeSection /> */}
+        {/* <BadgesSection /> */}
+        {/* <CapabilitiesCards /> */}
+      </main>
     </div>
   );
 }

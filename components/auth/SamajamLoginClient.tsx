@@ -431,7 +431,7 @@ export function SamajamLoginClient() {
           </div>
 
           {/* Side-by-Side Google + ADNO Social Auth Buttons */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid ">
             <button
               type="button"
               disabled={submitting !== null}
@@ -446,7 +446,7 @@ export function SamajamLoginClient() {
               </span>
             </button>
 
-            <button
+            {/* <button
               type="button"
               disabled={submitting !== null}
               onClick={handleAdnoToggle}
@@ -459,7 +459,7 @@ export function SamajamLoginClient() {
             >
               <AdnoLogoSvg className="h-4 w-4 shrink-0" />
               <span>Continue with ADNO</span>
-            </button>
+            </button> */}
           </div>
 
           {/* Footer Links */}
@@ -482,7 +482,7 @@ export function SamajamLoginClient() {
                 Request access
               </button>
             </p>
-            <p className="mt-2">
+            {/* <p className="mt-2">
               <Link
                 href="/team"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#234B84] transition hover:underline"
@@ -490,9 +490,9 @@ export function SamajamLoginClient() {
                 Open Team Admin Portal
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </Link>
-            </p>
+            </p> */}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            {/* <div className="mt-4 flex flex-wrap items-center gap-2">
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-sky-50 hover:text-[#234B84]"
@@ -507,7 +507,7 @@ export function SamajamLoginClient() {
                 Explore Leader Portal
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </Link>
-            </div>
+            </div> */}
           </div>
         </div>
       </main>
@@ -686,9 +686,8 @@ export function SamajamLoginClient() {
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-slate-600">
                         <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                            tm?.dotClass ?? "bg-slate-400"
-                          }`}
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${tm?.dotClass ?? "bg-slate-400"
+                            }`}
                         />
                         {tm?.label ?? "Team"}
                       </span>

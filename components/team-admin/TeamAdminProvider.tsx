@@ -285,7 +285,7 @@ export function TeamAdminProvider({
     [teams, activeLeader.teamId]
   );
 
-  const houseTheme = TEAM_HOUSE_THEMES[activeTeam.color];
+  const houseTheme = TEAM_HOUSE_THEMES[activeTeam.color] ?? TEAM_HOUSE_THEMES.sky;
 
   const coLeaders = useMemo(
     () => leaders.filter((l) => l.teamId === activeTeam.id),

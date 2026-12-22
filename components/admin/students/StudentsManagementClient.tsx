@@ -45,7 +45,11 @@ import {
   STUDENT_CLASSES,
   type StudentRecord,
 } from "@/lib/students-mock-data";
-import { getTeamDotClass, INITIAL_LEADERS } from "@/lib/teams-mock-data";
+import {
+  getTeamColorHex,
+  getTeamDotClass,
+  INITIAL_LEADERS,
+} from "@/lib/teams-mock-data";
 
 type SheetTab = "all" | "inactive" | string;
 
@@ -76,6 +80,11 @@ export function StudentsManagementClient() {
   const teamDotClass = (teamId: string): string => {
     const found = dynamicTeams.find((t) => t.id === teamId);
     return found ? getTeamDotClass(found.color) : "bg-slate-400";
+  };
+
+  const teamColorHex = (teamId: string): string | undefined => {
+    const found = dynamicTeams.find((t) => t.id === teamId);
+    return found ? getTeamColorHex(found.color) : undefined;
   };
 
   const teamShortName = (teamId: string): string => {
@@ -213,7 +222,7 @@ export function StudentsManagementClient() {
     setFormError(null);
     setNameInput("");
     setAdmInput(`KS-${101 + students.length}`);
-    setClassInput("Class 6");
+    setClassInput("FS1");
     setTeamInput(
       activeTab !== "all" && activeTab !== "inactive"
         ? activeTab
@@ -309,7 +318,7 @@ export function StudentsManagementClient() {
       const [
         rawName = "",
         rawAdm = "",
-        rawClass = "Class 6",
+        rawClass = "FS1",
         rawTeam = "",
         rawAvatar = "",
       ] = line.split(",").map((c) => c.trim());
@@ -571,6 +580,8 @@ export function StudentsManagementClient() {
             >
               {tabOptions.map((tab) => {
                 const isActive = activeTab === tab.id;
+                const isTeamTab = tab.id !== "all" && tab.id !== "inactive";
+                const hex = isTeamTab ? teamColorHex(tab.id) : undefined;
                 return (
                   <button
                     key={tab.id}
@@ -578,11 +589,18 @@ export function StudentsManagementClient() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${isActive
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${isActive
                       ? "bg-white text-slate-900 shadow-2xs"
                       : "text-slate-500 hover:text-slate-900"
                       }`}
                   >
+                    {isTeamTab && (
+                      <span
+                        className={`h-2 w-2 rounded-full ${teamDotClass(tab.id)}`}
+                        style={hex ? { backgroundColor: hex } : undefined}
+                        aria-hidden="true"
+                      />
+                    )}
                     {tab.label}
                   </button>
                 );
@@ -707,15 +725,18 @@ export function StudentsManagementClient() {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/90 text-xs font-medium text-slate-500">
                 <tr>
-                  <th className="w-40 border-b border-r border-slate-200/80 px-4 py-3 font-medium">
+                  <th className="w-24 border-b border-r border-slate-200/80 px-4 py-3 font-medium">
                     <div className="flex items-center gap-3">
                       <RoundCheckbox
                         checked={allFilteredSelected}
                         onChange={toggleSelectAll}
                         ariaLabel="Select all visible students"
                       />
-                      <span>Admission No</span>
+                      <span>SL No</span>
                     </div>
+                  </th>
+                  <th className="w-36 border-b border-r border-slate-200/80 px-4 py-3 font-medium">
+                    Admission No
                   </th>
                   <th className="min-w-48 border-b border-r border-slate-200/80 px-4 py-3 font-medium">
                     <div className="flex items-center gap-1.5">
@@ -774,8 +795,11 @@ export function StudentsManagementClient() {
                       <td className="border-b border-r border-slate-200/70 px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="h-4 w-4 rounded-full bg-slate-200" />
-                          <div className="h-3.5 w-16 rounded bg-slate-200" />
+                          <div className="h-3.5 w-6 rounded bg-slate-200" />
                         </div>
+                      </td>
+                      <td className="border-b border-r border-slate-200/70 px-4 py-3">
+                        <div className="h-3.5 w-16 rounded bg-slate-200" />
                       </td>
                       <td className="border-b border-r border-slate-200/70 px-4 py-3">
                         <div className="h-3.5 w-36 rounded bg-slate-200" />
@@ -797,14 +821,14 @@ export function StudentsManagementClient() {
                 ) : filteredStudents.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-4 py-12 text-center text-sm text-slate-500"
                     >
                       No students match the current filter.
                     </td>
                   </tr>
                 ) : (
-                  filteredStudents.map((s) => {
+                  filteredStudents.map((s, idx) => {
                     const isChecked = selectedIds.includes(s.id);
                     return (
                       <tr
@@ -812,20 +836,23 @@ export function StudentsManagementClient() {
                         className={`group transition hover:bg-sky-50/35 ${isChecked ? "bg-sky-50/50" : ""
                           }`}
                       >
-                        <th className="border-b border-r border-slate-200/70 px-4 py-2 font-mono text-xs font-semibold text-slate-700 group-last:border-b-0">
+                        <td className="border-b border-r border-slate-200/70 px-4 py-2 font-mono text-xs font-medium text-slate-500 group-last:border-b-0">
                           <div className="flex items-center gap-3">
                             <RoundCheckbox
                               checked={isChecked}
                               onChange={() => toggleRow(s.id)}
                               ariaLabel={`Select ${s.name}`}
                             />
-                            <Link
-                              href={`/admin/students/${s.id}`}
-                              className="transition hover:text-[#234B84] hover:underline"
-                            >
-                              {s.admissionNo}
-                            </Link>
+                            <span>{idx + 1}</span>
                           </div>
+                        </td>
+                        <th className="border-b border-r border-slate-200/70 px-4 py-2 font-mono text-xs font-semibold text-slate-700 group-last:border-b-0">
+                          <Link
+                            href={`/admin/students/${s.id}`}
+                            className="transition hover:text-[#234B84] hover:underline"
+                          >
+                            {s.admissionNo}
+                          </Link>
                         </th>
 
                         <td className="border-b border-r border-slate-200/70 px-4 py-2 font-medium text-slate-900 group-last:border-b-0">
@@ -856,6 +883,11 @@ export function StudentsManagementClient() {
                               className={`h-2 w-2 rounded-full ${teamDotClass(
                                 s.teamId
                               )}`}
+                              style={
+                                teamColorHex(s.teamId)
+                                  ? { backgroundColor: teamColorHex(s.teamId) }
+                                  : undefined
+                              }
                             />
                             {teamShortName(s.teamId)}
                           </span>
@@ -1029,21 +1061,22 @@ export function StudentsManagementClient() {
               options={
                 dynamicTeams.length > 0
                   ? [
-                      ...dynamicTeams.map((t) => ({
-                        value: t.id,
-                        label: t.name,
-                        dotClass: getTeamDotClass(t.color),
-                      })),
-                      { value: "", label: "Unassigned" },
-                    ]
+                    ...dynamicTeams.map((t) => ({
+                      value: t.id,
+                      label: t.name,
+                      dotClass: getTeamDotClass(t.color),
+                      dotColor: getTeamColorHex(t.color),
+                    })),
+                    { value: "", label: "Unassigned" },
+                  ]
                   : [
-                      {
-                        value: "",
-                        label: isTeamsLoading
-                          ? "Loading teams..."
-                          : "Unassigned",
-                      },
-                    ]
+                    {
+                      value: "",
+                      label: isTeamsLoading
+                        ? "Loading teams..."
+                        : "Unassigned",
+                    },
+                  ]
               }
             />
           </div>

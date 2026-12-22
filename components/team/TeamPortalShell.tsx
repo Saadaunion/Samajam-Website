@@ -35,6 +35,7 @@ import {
   type TeamProgrammeTab,
 } from "@/lib/team-portal-data";
 import {
+  getTeamColorHex,
   getTeamDotClass,
   type ManagedTeam,
   type TeamLeaderProfile,
@@ -207,6 +208,7 @@ function TeamPortalSidebar({
                 value: t.id,
                 label: t.name,
                 dotClass: getTeamDotClass(t.color),
+                dotColor: getTeamColorHex(t.color),
                 hint: `#${t.rotationOrder}`,
               }))}
             />
@@ -214,6 +216,7 @@ function TeamPortalSidebar({
             <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
               <span
                 className={`h-2.5 w-2.5 shrink-0 rounded-full ${getTeamDotClass(team.color)}`}
+                style={{ backgroundColor: getTeamColorHex(team.color) }}
                 aria-hidden="true"
               />
               <span className="truncate">{team.name}</span>

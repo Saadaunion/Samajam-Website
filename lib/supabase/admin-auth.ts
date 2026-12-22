@@ -51,6 +51,25 @@ export async function getLeaderByEmail(
   };
 }
 
+export async function isAdminUser(
+  supabase: SupabaseClient,
+  email?: string | null
+): Promise<boolean> {
+  if (isAdminEmail(email)) return true;
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+
+  const { data, error } = await supabase
+    .from("main_admins")
+    .select("id")
+    .ilike("email", normalized)
+    .maybeSingle();
+
+  if (error || !data) return false;
+  return true;
+}
+
 export async function resolveUserRole(
   supabase: SupabaseClient,
   email?: string | null
@@ -59,7 +78,7 @@ export async function resolveUserRole(
   | { kind: "leader"; leader: AuthenticatedLeaderInfo }
   | { kind: "unauthorized" }
 > {
-  if (isAdminEmail(email)) {
+  if (await isAdminUser(supabase, email)) {
     return { kind: "admin" };
   }
 

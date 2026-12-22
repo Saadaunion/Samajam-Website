@@ -174,6 +174,12 @@ export function TodoChecklistCard({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${teamMeta.dotClass}`}
+                style={
+                  "colorHex" in teamMeta &&
+                  typeof teamMeta.colorHex === "string"
+                    ? { backgroundColor: teamMeta.colorHex }
+                    : undefined
+                }
                 aria-hidden="true"
               />
               {teamMeta.shortName}

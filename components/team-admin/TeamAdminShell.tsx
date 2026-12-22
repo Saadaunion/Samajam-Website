@@ -23,7 +23,11 @@ import {
 import { Avatar } from "@/components/admin/shared/Avatar";
 import { CustomSelect } from "@/components/admin/shared/CustomSelect";
 import { useTeamAdmin } from "@/components/team-admin/TeamAdminProvider";
-import { INITIAL_MANAGED_TEAMS, getTeamDotClass } from "@/lib/teams-mock-data";
+import {
+  INITIAL_MANAGED_TEAMS,
+  getTeamColorHex,
+  getTeamDotClass,
+} from "@/lib/teams-mock-data";
 
 export type TeamAdminNavId =
   | "overview"
@@ -185,6 +189,7 @@ function TeamSidebarInner({
         value: t.id,
         label: t.name,
         dotClass: getTeamDotClass(t.color),
+        dotColor: getTeamColorHex(t.color),
         hint: `Slot #${t.rotationOrder}`,
       })),
     []
@@ -516,6 +521,7 @@ export function TeamAdminShell({
                 <span className="hidden items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-md ring-1 ring-white/20 sm:inline-flex">
                   <span
                     className={`h-2 w-2 rounded-full ${houseTheme.dotClass}`}
+                    style={{ backgroundColor: getTeamColorHex(activeTeam.color) }}
                   />
                   Slot #{activeTeam.rotationOrder}
                 </span>

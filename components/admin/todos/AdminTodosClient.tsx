@@ -510,6 +510,62 @@ export function AdminTodosClient() {
               </span>
             </div>
 
+            {/* Inline Team Filter Strip */}
+            <div
+              role="group"
+              aria-label="Filter tasks by team"
+              className="mt-4 flex flex-wrap items-center gap-1.5"
+            >
+              <button
+                type="button"
+                onClick={() => setTeamFilter("all")}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  teamFilter === "all"
+                    ? "bg-[#12161E] text-white shadow-2xs"
+                    : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                All Teams
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setTeamFilter(teamFilter === "general" ? "all" : "general")
+                }
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+                  teamFilter === "general"
+                    ? "bg-[#12161E] text-white shadow-2xs"
+                    : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full bg-slate-500" />
+                General
+              </button>
+              {dynamicTeams.map((t) => {
+                const active = teamFilter === t.id;
+                const hex = getTeamColorHex(t.color);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTeamFilter(active ? "all" : t.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+                      active
+                        ? "bg-[#12161E] text-white shadow-2xs"
+                        : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${getTeamDotClass(t.color)}`}
+                      style={{ backgroundColor: hex }}
+                      aria-hidden="true"
+                    />
+                    {t.shortName}
+                  </button>
+                );
+              })}
+            </div>
+
             {isError && (
               <div
                 role="alert"

@@ -32,7 +32,11 @@ import {
   type StudentRecord,
 } from "@/lib/students-mock-data";
 import type { TeamPortalSection } from "@/lib/team-portal-data";
-import { getTeamDotClass, type ManagedTeam } from "@/lib/teams-mock-data";
+import {
+  getTeamColorHex,
+  getTeamDotClass,
+  type ManagedTeam,
+} from "@/lib/teams-mock-data";
 
 type RosterTab = "all" | "watchlist" | "healthy" | "inactive";
 
@@ -341,6 +345,7 @@ export function TeamStudentsSection({
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs">
             <span
               className={`h-2.5 w-2.5 rounded-full ${getTeamDotClass(team.color)}`}
+              style={{ backgroundColor: getTeamColorHex(team.color) }}
               aria-hidden="true"
             />
             {team.name}
@@ -632,6 +637,7 @@ export function TeamStudentsSection({
                             className={`h-2 w-2 rounded-full ${getTeamDotClass(
                               team.color
                             )}`}
+                            style={{ backgroundColor: getTeamColorHex(team.color) }}
                           />
                           {team.shortName}
                         </span>

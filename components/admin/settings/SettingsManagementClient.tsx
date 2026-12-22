@@ -27,6 +27,11 @@ import { Avatar } from "@/components/admin/shared/Avatar";
 import { CustomDatePicker } from "@/components/admin/shared/CustomDatePicker";
 import { CustomSelect } from "@/components/admin/shared/CustomSelect";
 import {
+  useAddMainAdminMutation,
+  useMainAdminsQuery,
+  useRemoveMainAdminMutation,
+} from "@/lib/hooks/useMainAdmins";
+import {
   useSaveSettingsMutation,
   useSettingsQuery,
 } from "@/lib/hooks/useSettings";
@@ -88,6 +93,14 @@ export function SettingsManagementClient() {
   } = useSettingsQuery();
   const { data: teamsData } = useTeamsQuery();
   const saveSettingsMutation = useSaveSettingsMutation();
+  const { data: mainAdminsData, isLoading: isMainAdminsLoading } =
+    useMainAdminsQuery();
+  const addMainAdminMutation = useAddMainAdminMutation();
+  const removeMainAdminMutation = useRemoveMainAdminMutation();
+
+  const [newAdminName, setNewAdminName] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [adminFormError, setAdminFormError] = useState<string | null>(null);
 
   const dynamicTeams = useMemo(
     () =>
@@ -1378,6 +1391,170 @@ export function SettingsManagementClient() {
 
             {activeTab === "access" && (
               <>
+                <div className="grid grid-cols-1 gap-4 py-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      Main Admins (Google Auth)
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Users whose Google email matches either the environment
+                      config or this list receive full Main Admin access on
+                      sign-in.
+                    </p>
+                  </div>
+                  <div className="space-y-4 lg:col-span-7 lg:max-w-lg">
+                    {/* Add Main Admin Form */}
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const trimmedEmail = newAdminEmail.trim().toLowerCase();
+                        if (!trimmedEmail) {
+                          setAdminFormError("Google email is required.");
+                          return;
+                        }
+                        setAdminFormError(null);
+                        try {
+                          await addMainAdminMutation.mutateAsync({
+                            email: trimmedEmail,
+                            name: newAdminName.trim() || undefined,
+                          });
+                          setNewAdminName("");
+                          setNewAdminEmail("");
+                          showToast(`Added ${trimmedEmail} as Main Admin`);
+                        } catch (err) {
+                          setAdminFormError(
+                            err instanceof Error
+                              ? err.message
+                              : "Could not add Main Admin"
+                          );
+                        }
+                      }}
+                      className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5"
+                    >
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          value={newAdminName}
+                          onChange={(e) => setNewAdminName(e.target.value)}
+                          placeholder="Name (optional)"
+                          aria-label="New Main Admin name"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                        />
+                        <input
+                          type="email"
+                          required
+                          value={newAdminEmail}
+                          onChange={(e) => setNewAdminEmail(e.target.value)}
+                          placeholder="admin@gmail.com"
+                          aria-label="New Main Admin Google email"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                        />
+                      </div>
+                      {adminFormError && (
+                        <p className="text-[11px] font-medium text-rose-600">
+                          {adminFormError}
+                        </p>
+                      )}
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={addMainAdminMutation.isPending}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#12161E] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          {addMainAdminMutation.isPending
+                            ? "Adding..."
+                            : "Add Main Admin"}
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* List of Active Main Admins */}
+                    <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white">
+                      {isMainAdminsLoading ? (
+                        <div className="space-y-2 p-3">
+                          <div className="h-9 animate-pulse rounded-xl bg-slate-100" />
+                          <div className="h-9 animate-pulse rounded-xl bg-slate-100" />
+                        </div>
+                      ) : (
+                        <>
+                          {(mainAdminsData?.envEmails ?? []).map((email) => (
+                            <div
+                              key={`env-${email}`}
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-900">
+                                  {email}
+                                </p>
+                                <p className="text-[11px] text-slate-400">
+                                  Configured in environment (ADMIN_EMAILS)
+                                </p>
+                              </div>
+                              <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#234B84] ring-1 ring-inset ring-sky-200">
+                                Env
+                              </span>
+                            </div>
+                          ))}
+
+                          {(mainAdminsData?.admins ?? []).map((admin) => (
+                            <div
+                              key={admin.id}
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-900">
+                                  {admin.name || admin.email}
+                                </p>
+                                <p className="truncate text-[11px] text-slate-500">
+                                  {admin.email}
+                                  {admin.addedBy
+                                    ? ` · added by ${admin.addedBy}`
+                                    : ""}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={removeMainAdminMutation.isPending}
+                                onClick={async () => {
+                                  try {
+                                    await removeMainAdminMutation.mutateAsync(
+                                      admin.id
+                                    );
+                                    showToast(
+                                      `Removed ${admin.email} from Main Admins`
+                                    );
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Failed to remove Main Admin"
+                                    );
+                                  }
+                                }}
+                                aria-label={`Remove ${admin.email}`}
+                                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                              >
+                                <Trash2
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            </div>
+                          ))}
+
+                          {(mainAdminsData?.envEmails?.length ?? 0) === 0 &&
+                            (mainAdminsData?.admins?.length ?? 0) === 0 && (
+                              <p className="px-4 py-4 text-center text-xs text-slate-500">
+                                No Main Admins configured yet.
+                              </p>
+                            )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 gap-4 py-6 lg:grid-cols-12">
                   <div className="lg:col-span-5">
                     <h2 className="text-sm font-semibold text-slate-900">

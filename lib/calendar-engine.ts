@@ -32,6 +32,7 @@ export interface TeamCycleInfo {
   name: string;
   shortName: string;
   dotClass: string;
+  colorHex?: string;
   rotationOrder: number;
 }
 

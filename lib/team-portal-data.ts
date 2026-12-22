@@ -203,7 +203,7 @@ export const TEAM_PORTAL_STYLE_MAP: Record<TeamBadgeColor, TeamPortalStyle> = {
 };
 
 export function getTeamPortalStyle(color: TeamBadgeColor): TeamPortalStyle {
-  return TEAM_PORTAL_STYLE_MAP[color];
+  return TEAM_PORTAL_STYLE_MAP[color] ?? TEAM_PORTAL_STYLE_MAP.sky;
 }
 
 export interface TeamPortalSettings {

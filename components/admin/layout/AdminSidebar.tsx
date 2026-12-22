@@ -627,6 +627,7 @@ export function AdminSidebar({
                         value: t.id,
                         label: t.name,
                         dotClass: getTeamDotClass(t.color),
+                        dotColor: getTeamColorHex(t.color),
                       }))
                       : teams.map((t) => ({
                         value: t.id,

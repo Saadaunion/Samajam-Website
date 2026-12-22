@@ -96,8 +96,8 @@ export function AttendanceTrendCard({
         const prevPct =
           sIdx === 0
             ? HISTORICAL_ATTENDANCE_POINTS[
-                HISTORICAL_ATTENDANCE_POINTS.length - 1
-              ].pct
+              HISTORICAL_ATTENDANCE_POINTS.length - 1
+            ].pct
             : sessionSummaries[sIdx - 1].pct;
         for (let sub = 0; sub < perSession; sub++) {
           let pct: number;
@@ -283,11 +283,10 @@ export function AttendanceTrendCard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setRange(opt)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                        active
-                          ? "bg-white text-slate-950 shadow-2xs"
-                          : "text-slate-500 hover:text-slate-800"
-                      }`}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${active
+                        ? "bg-white text-slate-950 shadow-2xs"
+                        : "text-slate-500 hover:text-slate-800"
+                        }`}
                     >
                       {opt}
                     </button>
@@ -316,11 +315,10 @@ export function AttendanceTrendCard({
               <span className="font-semibold text-slate-900">85.0%</span>
             </p>
             <span
-              className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
-                deltaVsTarget >= 0
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                  : "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200"
-              }`}
+              className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${deltaVsTarget >= 0
+                ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                : "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200"
+                }`}
             >
               {deltaVsTarget >= 0 ? "+" : ""}
               {deltaVsTarget.toFixed(1)}%{" "}
@@ -365,11 +363,10 @@ export function AttendanceTrendCard({
           {/* Chart SVG & Labels */}
           <div
             onClick={handleChartAreaClick}
-            className={`relative h-[148px] w-full ${
-              hoveredBucketIdx !== null && activeStep?.sessionId
-                ? "cursor-pointer"
-                : "cursor-crosshair"
-            }`}
+            className={`relative h-[148px] w-full ${hoveredBucketIdx !== null && activeStep?.sessionId
+              ? "cursor-pointer"
+              : "cursor-crosshair"
+              }`}
           >
             {/* Horizontal Guide Lines & Left Axis Labels */}
             <div
@@ -458,8 +455,8 @@ export function AttendanceTrendCard({
                 st.pct >= TARGET_RATE
                   ? "bg-[#2563EB]"
                   : st.pct >= 78
-                  ? "bg-amber-400"
-                  : "bg-slate-200";
+                    ? "bg-amber-400"
+                    : "bg-slate-200";
               const isSelectedBucket = st.sessionId === selectedSessionId;
               const isHoveredBucket = hoveredBucketIdx === st.index;
               const ringClass = isSelectedBucket
@@ -505,11 +502,10 @@ export function AttendanceTrendCard({
                     key={lbl.id}
                     type="button"
                     onClick={() => onSelectSession(lbl.id)}
-                    className={`rounded-md px-1.5 py-0.5 transition ${
-                      isActive
-                        ? "font-semibold text-slate-950"
-                        : "font-medium text-slate-400 hover:text-slate-700"
-                    }`}
+                    className={`rounded-md px-1.5 py-0.5 transition ${isActive
+                      ? "font-semibold text-slate-950"
+                      : "font-medium text-slate-400 hover:text-slate-700"
+                      }`}
                   >
                     {lbl.dateShort}
                     {isLatest ? " · Latest" : ""}

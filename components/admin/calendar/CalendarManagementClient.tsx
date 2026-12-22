@@ -35,6 +35,7 @@ import {
   previewEditSlot,
   previewInsertSpecial,
   previewPostponeOrCancel,
+  toISODateUTC,
   type CalendarEvent,
   type CalendarEventStatus,
   type CalendarEventType,
@@ -48,7 +49,7 @@ import {
 import { useProgrammesQuery } from "@/lib/hooks/useProgrammes";
 import { useTeamsQuery } from "@/lib/hooks/useTeams";
 import type { TeamPortalSection } from "@/lib/team-portal-data";
-import { getTeamDotClass, type ManagedTeam } from "@/lib/teams-mock-data";
+import { getTeamColorHex, getTeamDotClass, type ManagedTeam } from "@/lib/teams-mock-data";
 
 const MONTH_NAMES = [
   "January",
@@ -121,11 +122,6 @@ export function CalendarManagementClient({
   const { data: teamsData } = useTeamsQuery();
   const { data: programmesData } = useProgrammesQuery();
 
-  const events = useMemo(
-    () => remoteEvents ?? [],
-    [remoteEvents]
-  );
-
   const resolveProgrammeHref = (ev: CalendarEvent) => {
     const matched = (programmesData ?? []).find(
       (p) =>
@@ -149,6 +145,7 @@ export function CalendarManagementClient({
           name: t.name,
           shortName: t.shortName,
           dotClass: getTeamDotClass(t.color),
+          colorHex: getTeamColorHex(t.color),
           rotationOrder: t.rotationOrder,
         }));
     }
@@ -162,6 +159,18 @@ export function CalendarManagementClient({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [teamFilter, setTeamFilter] = useState("all");
   const [generalWeeksPerCycle, setGeneralWeeksPerCycle] = useState(2);
+
+  const events = useMemo(() => {
+    if (remoteEvents && remoteEvents.length > 0) {
+      return remoteEvents;
+    }
+    return generateDefaultSchedule({
+      startDate: nextOrSameTuesdayISO(toISODateUTC(new Date())),
+      weeks: 24,
+      generalWeeksPerCycle,
+      teams: calendarTeams,
+    });
+  }, [remoteEvents, generalWeeksPerCycle, calendarTeams]);
   const [copiedPath, setCopiedPath] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -600,6 +609,9 @@ export function CalendarManagementClient({
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
                       <span
                         className={`h-2 w-2 rounded-full ${t.dotClass}`}
+                        style={
+                          t.colorHex ? { backgroundColor: t.colorHex } : undefined
+                        }
                         aria-hidden="true"
                       />
                       {t.shortName}
@@ -747,6 +759,7 @@ export function CalendarManagementClient({
                   value: t.id,
                   label: t.name,
                   dotClass: t.dotClass,
+                  dotColor: t.colorHex,
                 })),
               ]}
             />
@@ -970,6 +983,11 @@ export function CalendarManagementClient({
                                 <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700 shadow-2xs">
                                   <span
                                     className={`h-2 w-2 rounded-full ${eventTeam.dotClass}`}
+                                    style={
+                                      eventTeam.colorHex
+                                        ? { backgroundColor: eventTeam.colorHex }
+                                        : undefined
+                                    }
                                   />
                                   {eventTeam.shortName}
                                 </span>
@@ -1167,6 +1185,11 @@ export function CalendarManagementClient({
                                 {eventTeam && (
                                   <span
                                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${eventTeam.dotClass}`}
+                                    style={
+                                      eventTeam.colorHex
+                                        ? { backgroundColor: eventTeam.colorHex }
+                                        : undefined
+                                    }
                                   />
                                 )}
                                 <p className="truncate text-[11px] font-semibold text-slate-800">
@@ -1366,6 +1389,7 @@ export function CalendarManagementClient({
                     value: t.id,
                     label: t.name,
                     dotClass: t.dotClass,
+                  dotColor: t.colorHex,
                   }))}
                 />
               </div>
@@ -1614,6 +1638,7 @@ export function CalendarManagementClient({
                     value: t.id,
                     label: t.name,
                     dotClass: t.dotClass,
+                  dotColor: t.colorHex,
                   })),
                 ]}
               />
@@ -1675,6 +1700,11 @@ export function CalendarManagementClient({
                             {team && (
                               <span
                                 className={`h-2 w-2 shrink-0 rounded-full ${team.dotClass}`}
+                                style={
+                                  team.colorHex
+                                    ? { backgroundColor: team.colorHex }
+                                    : undefined
+                                }
                               />
                             )}
                             <span>{row.title}</span>

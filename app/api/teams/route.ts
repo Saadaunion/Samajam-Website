@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminEmail, resolveUserRole } from "@/lib/supabase/admin-auth";
+import { isAdminUser, resolveUserRole } from "@/lib/supabase/admin-auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   LEADER_SELECT_COLUMNS,
@@ -41,7 +41,7 @@ async function requireAdmin() {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
-  if (!isAdminEmail(user.email)) {
+  if (!(await isAdminUser(supabase, user.email))) {
     return {
       error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
     };

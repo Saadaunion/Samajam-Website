@@ -22,7 +22,7 @@ import { Avatar } from "@/components/admin/shared/Avatar";
 import { CustomSelect } from "@/components/admin/shared/CustomSelect";
 import { useTeamsQuery } from "@/lib/hooks/useTeams";
 import { useUpdateUserMutation, useUsersQuery } from "@/lib/hooks/useUsers";
-import { getTeamDotClass } from "@/lib/teams-mock-data";
+import { getTeamColorHex, getTeamDotClass } from "@/lib/teams-mock-data";
 import {
   INITIAL_MANAGED_USERS,
   type DevicePlatformType,
@@ -527,6 +527,7 @@ export function UserDetailSettingsClient({ userId }: { userId: string }) {
                               value: t.id,
                               label: t.name,
                               dotClass: getTeamDotClass(t.color),
+                              dotColor: getTeamColorHex(t.color),
                             }))}
                             size="md"
                           />

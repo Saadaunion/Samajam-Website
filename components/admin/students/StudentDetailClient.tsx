@@ -54,6 +54,7 @@ import {
 import {
   INITIAL_LEADERS,
   INITIAL_MANAGED_TEAMS,
+  getTeamColorHex,
   getTeamDotClass,
   type TeamBadgeColor,
 } from "@/lib/teams-mock-data";
@@ -2050,6 +2051,7 @@ export function StudentDetailClient({
                             className={`h-2.5 w-2.5 rounded-full ${getTeamDotClass(
                               t.color
                             )}`}
+                            style={{ backgroundColor: getTeamColorHex(t.color) }}
                           />
                           {t.name}
                         </button>

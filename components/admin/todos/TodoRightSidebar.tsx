@@ -433,6 +433,11 @@ export function TodoRightSidebar({
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
+                      style={
+                        "colorHex" in meta && typeof meta.colorHex === "string"
+                          ? { backgroundColor: meta.colorHex }
+                          : undefined
+                      }
                       aria-hidden="true"
                     />
                     {meta.shortName}

@@ -319,6 +319,7 @@ export function UsersLeadersClient() {
                     value: t.id,
                     label: t.name,
                     dotClass: getTeamDotClass(t.color),
+                    dotColor: getTeamColorHex(t.color),
                   })),
                 ]}
                 size="sm"
@@ -657,6 +658,7 @@ export function UsersLeadersClient() {
                     value: t.id,
                     label: t.name,
                     dotClass: getTeamDotClass(t.color),
+                    dotColor: getTeamColorHex(t.color),
                   }))}
                   size="md"
                 />

@@ -14,6 +14,7 @@ interface TeamBreakdownItem {
     shortName: string;
     dotClass: string;
     barClass: string;
+    colorHex?: string;
     leaderName: string;
   };
   total: number;
@@ -139,6 +140,7 @@ export function AttendanceSegmentsCard({
     teamRatePct: t.pct,
     dotClass: t.meta.dotClass,
     barClass: t.meta.barClass,
+    colorHex: t.meta.colorHex,
     active: teamFilter === t.teamId,
   }));
 
@@ -264,7 +266,15 @@ export function AttendanceSegmentsCard({
                   onSelectTeam(teamFilter === seg.id ? "all" : seg.id);
                 }
               }}
-              style={{ flexGrow: seg.count, minWidth: "10px" }}
+              style={
+                "colorHex" in seg && seg.colorHex
+                  ? {
+                      flexGrow: seg.count,
+                      minWidth: "10px",
+                      backgroundColor: seg.colorHex,
+                    }
+                  : { flexGrow: seg.count, minWidth: "10px" }
+              }
               className={`h-full rounded-full transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-slate-900 ${seg.barClass}`}
             />
           ))}
@@ -325,6 +335,11 @@ export function AttendanceSegmentsCard({
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={`h-2.5 w-2.5 shrink-0 rounded-full ${row.dotClass}`}
+                      style={
+                        row.colorHex
+                          ? { backgroundColor: row.colorHex }
+                          : undefined
+                      }
                       aria-hidden="true"
                     />
                     <span className="truncate text-sm font-medium text-slate-700">

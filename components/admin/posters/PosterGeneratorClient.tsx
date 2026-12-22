@@ -41,7 +41,7 @@ import {
   type PosterTemplate,
 } from "@/lib/programmes-posters-data";
 import { INITIAL_SETTINGS_STATE } from "@/lib/settings-mock-data";
-import { getTeamDotClass } from "@/lib/teams-mock-data";
+import { getTeamColorHex, getTeamDotClass } from "@/lib/teams-mock-data";
 
 interface StudentOptionItem {
   id: string;
@@ -609,6 +609,7 @@ export function PosterGeneratorClient() {
                   value: t.id,
                   label: t.name,
                   dotClass: getTeamDotClass(t.color),
+                  dotColor: getTeamColorHex(t.color),
                 })),
               ]}
             />
@@ -700,6 +701,7 @@ export function PosterGeneratorClient() {
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${getTeamDotClass(t.color)}`}
+                          style={{ backgroundColor: getTeamColorHex(t.color) }}
                           aria-hidden="true"
                         />
                         {t.shortName}

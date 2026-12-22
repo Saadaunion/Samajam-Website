@@ -1015,7 +1015,7 @@ export function AnalyticsReportsClient() {
               <p className="mt-0.5 text-xs text-slate-500">
                 {participantTab === "students"
                   ? "Ranked by stage roles held and Term 2 attendance"
-                  : "Average attendance & role totals from Class 5 to Class 9"}
+                  : "Average attendance & role totals from FS1 to PG1"}
               </p>
             </div>
 

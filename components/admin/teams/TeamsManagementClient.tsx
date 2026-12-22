@@ -42,6 +42,7 @@ import {
   useUpdateTeamMutation,
 } from "@/lib/hooks/useTeams";
 import {
+  getTeamColorHex,
   getTeamDotClass,
   type ManagedTeam,
   type TeamBadgeColor,
@@ -665,6 +666,7 @@ export function TeamsManagementClient() {
                         className={`h-2 w-2 rounded-full ${getTeamDotClass(
                           t.color
                         )}`}
+                        style={{ backgroundColor: getTeamColorHex(t.color) }}
                       />
                       {t.shortName}
                     </button>
@@ -809,6 +811,7 @@ export function TeamsManagementClient() {
                               value: t.id,
                               label: t.name,
                               dotClass: getTeamDotClass(t.color),
+                              dotColor: getTeamColorHex(t.color),
                             }))}
                           />
                         </td>
@@ -1134,6 +1137,7 @@ export function TeamsManagementClient() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-800 ring-1 ring-slate-200">
                   <span
                     className={`h-2 w-2 rounded-full ${getTeamDotClass(t.color)}`}
+                    style={{ backgroundColor: getTeamColorHex(t.color) }}
                   />
                   {t.shortName}
                 </span>
@@ -1161,6 +1165,7 @@ export function TeamsManagementClient() {
                     className={`h-2.5 w-2.5 rounded-full ${getTeamDotClass(
                       t.color
                     )}`}
+                    style={{ backgroundColor: getTeamColorHex(t.color) }}
                   />
                   <span className="font-semibold text-slate-900">{t.name}</span>
                 </div>
@@ -1215,6 +1220,7 @@ export function TeamsManagementClient() {
                   className={`h-2.5 w-2.5 rounded-full ${getTeamDotClass(
                     deletingTeam.color
                   )}`}
+                  style={{ backgroundColor: getTeamColorHex(deletingTeam.color) }}
                 />
                 <span>{deletingTeam.name}</span>
                 <span className="text-rose-700/80">

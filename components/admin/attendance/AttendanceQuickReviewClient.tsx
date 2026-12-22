@@ -42,7 +42,7 @@ import {
   STUDENT_CLASSES,
   type StudentRecord,
 } from "@/lib/students-mock-data";
-import { getTeamDotClass } from "@/lib/teams-mock-data";
+import { getTeamColorHex, getTeamDotClass } from "@/lib/teams-mock-data";
 
 type StatusFilter = "all" | AttendanceStatus | "exceptions";
 
@@ -140,6 +140,7 @@ export function AttendanceQuickReviewClient() {
         shortName: string;
         dotClass: string;
         barClass: string;
+        colorHex?: string;
         leaderName: string;
         avatarGradient?: string;
       }
@@ -151,6 +152,7 @@ export function AttendanceQuickReviewClient() {
         shortName: t.shortName,
         dotClass: getTeamDotClass(t.color),
         barClass: getTeamDotClass(t.color),
+        colorHex: getTeamColorHex(t.color),
         leaderName: lead?.name ?? t.shortName,
         avatarGradient: "from-sky-500 to-blue-600",
       };
@@ -744,6 +746,11 @@ export function AttendanceQuickReviewClient() {
                   >
                     <span
                       className={`h-2 w-2 rounded-full ${meta.dotClass}`}
+                      style={
+                        meta.colorHex
+                          ? { backgroundColor: meta.colorHex }
+                          : undefined
+                      }
                       aria-hidden="true"
                     />
                     {meta.shortName}
@@ -1020,6 +1027,11 @@ export function AttendanceQuickReviewClient() {
                             <span
                               className={`h-2 w-2 rounded-full ${teamMeta?.dotClass ?? "bg-slate-400"
                                 }`}
+                              style={
+                                teamMeta?.colorHex
+                                  ? { backgroundColor: teamMeta.colorHex }
+                                  : undefined
+                              }
                               aria-hidden="true"
                             />
                             {teamMeta?.shortName ?? "Team"}

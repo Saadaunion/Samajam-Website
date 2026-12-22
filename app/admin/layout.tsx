@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { isAdminEmail } from "@/lib/supabase/admin-auth";
+import { isAdminUser } from "@/lib/supabase/admin-auth";
 import { createClient } from "@/lib/supabase/server";
 
 async function AdminAuthGate({ children }: { children: React.ReactNode }) {
@@ -15,7 +15,7 @@ async function AdminAuthGate({ children }: { children: React.ReactNode }) {
     redirect("/login?next=/admin");
   }
 
-  if (!isAdminEmail(user.email)) {
+  if (!(await isAdminUser(supabase, user.email))) {
     redirect("/login?error=unauthorized_admin");
   }
 

@@ -73,6 +73,7 @@ import {
 import { STUDENT_CLASSES } from "@/lib/students-mock-data";
 import {
   INITIAL_MANAGED_TEAMS,
+  getTeamColorHex,
   getTeamDotClass,
   type ManagedTeam,
   type TeamBadgeColor,
@@ -1503,6 +1504,7 @@ export function TeamDetailClient({
     value: t.id,
     label: t.name,
     dotClass: getTeamDotClass(t.color),
+    dotColor: getTeamColorHex(t.color),
     hint: `Slot #${t.rotationOrder}`,
   }));
 
@@ -1512,6 +1514,7 @@ export function TeamDetailClient({
       value: t.id,
       label: t.name,
       dotClass: getTeamDotClass(t.color),
+      dotColor: getTeamColorHex(t.color),
     }));
 
   useEffect(() => {

@@ -7,6 +7,7 @@ export interface SelectOption {
   value: string;
   label: string;
   dotClass?: string;
+  dotColor?: string;
   hint?: string;
 }
 
@@ -139,9 +140,14 @@ export function CustomSelect({
       >
         <span className="flex min-w-0 items-center gap-2">
           {leftIcon && <span className="shrink-0">{leftIcon}</span>}
-          {selected?.dotClass && (
+          {(selected?.dotColor || selected?.dotClass) && (
             <span
-              className={`h-2 w-2 shrink-0 rounded-full ${selected.dotClass}`}
+              className={`h-2 w-2 shrink-0 rounded-full ${selected.dotClass ?? ""}`}
+              style={
+                selected.dotColor
+                  ? { backgroundColor: selected.dotColor }
+                  : undefined
+              }
               aria-hidden="true"
             />
           )}
@@ -193,9 +199,14 @@ export function CustomSelect({
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    {opt.dotClass && (
+                    {(opt.dotColor || opt.dotClass) && (
                       <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass}`}
+                        className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass ?? ""}`}
+                        style={
+                          opt.dotColor
+                            ? { backgroundColor: opt.dotColor }
+                            : undefined
+                        }
                         aria-hidden="true"
                       />
                     )}
